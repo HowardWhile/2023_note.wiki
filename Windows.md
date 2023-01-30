@@ -1,5 +1,47 @@
 # Windows
 
+## 讓bat檔要求管理權限的方法
+
+https://stackoverflow.com/questions/1894967/how-to-request-administrator-access-inside-a-batch-file
+
+```bat
+@echo off
+
+:: BatchGotAdmin
+:-------------------------------------
+REM  --> Check for permissions
+    IF "%PROCESSOR_ARCHITECTURE%" EQU "amd64" (
+>nul 2>&1 "%SYSTEMROOT%\SysWOW64\cacls.exe" "%SYSTEMROOT%\SysWOW64\config\system"
+) ELSE (
+>nul 2>&1 "%SYSTEMROOT%\system32\cacls.exe" "%SYSTEMROOT%\system32\config\system"
+)
+
+REM --> If error flag set, we do not have admin.
+if '%errorlevel%' NEQ '0' (
+    echo Requesting administrative privileges...
+    goto UACPrompt
+) else ( goto gotAdmin )
+
+:UACPrompt
+    echo Set UAC = CreateObject^("Shell.Application"^) > "%temp%\getadmin.vbs"
+    set params= %*
+    echo UAC.ShellExecute "cmd.exe", "/c ""%~s0"" %params:"=""%", "", "runas", 1 >> "%temp%\getadmin.vbs"
+
+    "%temp%\getadmin.vbs"
+    del "%temp%\getadmin.vbs"
+    exit /B
+
+:gotAdmin
+    pushd "%CD%"
+    CD /D "%~dp0"
+:--------------------------------------    
+    <YOUR BATCH SCRIPT HERE>
+```
+
+
+
+
+
 ## OpenSSH Offline install
 
 ### 參考
@@ -187,6 +229,38 @@ New-NetFirewallRule -Name sshd -DisplayName 'OpenSSH Server (sshd)' -Enabled Tru
 用filezilla的sftp連線看看，主機的開頭一定要打`sftp://`才能指定使用`sftp`的通訊協定，記得從本機連線成功後，也要試試從另外一台電腦連線測是防火牆的配置是否妥當。
 
 ![image-20220927215406834](pic/Windows/image-20220927215406834-1672732914003-16.png)
+
+
+
+
+
+## ffmpeg 轉檔筆記
+
+mov 轉 mp4
+
+```bash
+ffmpeg -i input.mov output.mp4
+```
+
+
+
+mov 轉 720p mp4
+
+```bash
+ffmpeg -i input.mov -s hd720 output.mp4
+```
+
+
+
+mov 轉 720p mp4 10 FPS
+
+```bas
+ffmpeg -i input.mov -s hd720 -r 10 output.mp4
+```
+
+
+
+
 
 
 
