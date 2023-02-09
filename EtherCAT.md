@@ -3,6 +3,8 @@
 ## Etherlab
 
 https://gitlab.com/etherlab.org/ethercat.git
+https://gitlab.com/etherlab.org/ethercat/-/jobs/artifacts/stable-1.5/raw/pdf/ethercat_doc.pdf?job=pdf
+https://zhuanlan.zhihu.com/p/376021989
 
 ### 安裝
 
@@ -137,6 +139,7 @@ sudo gedit /etc/sysconfig/ethercat
 
 ```shell
 # For systemd based distro
+#sudo gedit /opt/etherlab/etc/ethercat.conf
 code /opt/etherlab/etc/ethercat.conf
 ```
 
@@ -184,6 +187,133 @@ sudo systemctl start ethercat
 ![image-20230202174353600](pic/Linux/image-20230202174353600.png)
 
 
+
+### 透過指令使用
+
+[使用者手冊](https://gitlab.com/etherlab.org/ethercat/-/jobs/artifacts/stable-1.5/raw/pdf/ethercat_doc.pdf?job=pdf)第7章
+
+https://zhuanlan.zhihu.com/p/376021989
+
+我拿 AMAX-4833 (研華的IO模組 32路DI) 來測試
+
+
+
+#### 版本訊息
+
+```shell
+ethercat version
+```
+
+![image-20230209094919974](pic/EtherCAT/image-20230209094919974.png)
+
+
+
+#### 看從站訊息
+
+```shell
+ethercat slave
+ethercat slave -v
+```
+
+![image-20230209084316097](pic/EtherCAT/image-20230209084316097.png)
+
+
+
+#### 看整體狀態
+
+```shell
+ethercat graph
+ethercat graph | dot -Tpng > bus.png #輸出成圖片
+```
+
+![image-20230209085642198](pic/EtherCAT/image-20230209085642198.png)
+
+![image-20230209085845560](pic/EtherCAT/image-20230209085845560.png)
+
+
+
+#### 訪問SDO
+
+列出設備的SDO字典
+
+```shell
+ehtercat sdos
+```
+
+![image-20230209101538405](pic/EtherCAT/image-20230209101538405.png)
+
+
+
+訪問從站讀出`Device name`
+
+```shell
+ethercat upload 0x1008 00
+```
+
+![image-20230209103234662](pic/EtherCAT/image-20230209103234662.png)
+
+假如要讀`DI0`的狀態
+
+![image-20230209102725938](pic/EtherCAT/image-20230209102725938.png)
+
+```shell
+ethercat upload 0x6000 01
+```
+
+假如要改變`DO10`的輸出
+
+![image-20230209104739837](pic/EtherCAT/image-20230209104739837.png)
+
+```shell
+sudo ethercat download 0x7001 03 1 # 開
+# sudo ethercat download 0x7001 03 0 # 關
+```
+
+
+
+#### 訪問PDO
+
+顯示PDO任務訊息
+
+```shell
+ethercat pdos
+```
+
+![image-20230209111419163](pic/EtherCAT/image-20230209111419163.png)
+
+以上各字段的含义：
+
+1. 同步管理器信息
+   SM3：同步管理器3；
+   PhysAddr：物理地址开始地址；
+   DefaultSize：默认数据大小；
+   ControlRegister：控制寄存器；
+   Enable：使能字
+
+2. 显示PDO方向，索引值，PDO名字
+   TxPDO：代表从站发送数据的方向（从站發送数据）；
+   0x1600：PDO的索引值；
+   `"TxPDO"`：PDO的名字；
+
+3. 顯示PDO条目的索引和子索引（都是以16进制的形式现实的），显示位宽和描述
+   0x6000：01 ： 表示索引和子索引；
+
+   1 bit：表示该条目的位宽；
+   `"DIO0"`：表示该位的描述；
+
+#### 模式切換
+
+切到OP mode?
+
+不用特別設定甚麼就切換過去了...
+
+```shell
+sudo ethercat state SAFEOP
+sudo ethercat state OP
+sudo dmesg
+```
+
+![image-20230209094328133](pic/EtherCAT/image-20230209094328133.png)
 
 
 # [Home](Home)
