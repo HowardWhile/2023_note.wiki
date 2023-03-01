@@ -1,5 +1,49 @@
 # EtherCAT
 
+## SOEM
+
+[OpenEtherCATsociety](https://github.com/OpenEtherCATsociety)/**[SOEM](https://github.com/OpenEtherCATsociety/SOEM)**
+
+https://blog.csdn.net/hejzh123456/article/details/127357775
+
+
+
+https://gitee.com/jeasonb/soem_-imx6ull
+
+https://openethercatsociety.github.io/doc/soem/
+
+### 安裝
+
+#### 1 下載
+
+```shell
+cd Downloads
+git clone https://github.com/OpenEtherCATsociety/SOEM.git
+```
+
+```shell
+cd SOEM
+git checkout v1.4.0
+```
+
+
+
+#### 2 編譯
+
+```shell
+mkdir build
+cd build
+#cmake -DCMAKE_BUILD_TYPE=Debug .. #如果要跑單步debug
+cmake ..
+make
+```
+
+
+
+### 3
+
+
+
 ## Etherlab
 
 https://gitlab.com/etherlab.org/ethercat.git
@@ -83,6 +127,8 @@ git checkout stable-1.5
 ./configure --disable-8139too --prefix=/opt/etherlab
 #./configure --disable-8139too 
 ```
+
+./configure --disable-8139too --enable-e1000e --prefix=/opt/etherlab --with-linux-dir=/usr/src/linux-headers-5.10.130-0510130/
 
 > 說明書說--prefix的預設值是/opt/etherlab，但是實際上卻跑到/usr/local/etc裡面去了，只好自己打一遍
 >

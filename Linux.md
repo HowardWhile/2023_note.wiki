@@ -1,7 +1,251 @@
 # Linux
 
+## 如何讓系統記得開機選擇的kernel
+
+https://askubuntu.com/questions/148662/how-to-get-grub2-to-remember-last-choice
+
+> grub, kernel, 開機選項
+
+```bash
+code /etc/default/grub
+```
+
+```shell
+#GRUB_DEFAULT=0
+GRUB_DEFAULT=saved
+GRUB_SAVEDEFAULT=true
+```
+
+```shell
+sudo update-grub
+```
 
 
+
+## Real-Time (preempt_rt)
+
+https://wiki.linuxfoundation.org/realtime/documentation/howto/applications/preemptrt_setup
+
+https://blog.csdn.net/qq_28882933/article/details/118293544
+
+https://www.twblogs.net/a/5d8745c4bd9eee5327000981?lang=zh-cn
+
+https://hackmd.io/@oscarshiang/peempt_rt_raspi
+
+https://docs.ros.org/en/humble/Tutorials/Miscellaneous/Building-Realtime-rt_preempt-kernel-for-ROS-2.html#
+
+https://askubuntu.com/questions/1349568/installing-real-time-patch-for-ubuntu-20-04
+
+https://chenna.me/blog/2020/02/23/how-to-setup-preempt-rt-on-ubuntu-18-04/
+
+### 下載
+
+https://www.kernel.org/pub/linux/kernel/
+例如 `linux-5.4.19` kernel from [kernel.org](http://kernel.org/) and the rt patch
+
+```shell
+wget https://mirrors.edge.kernel.org/pub/linux/kernel/v5.x/linux-5.4.19.tar.xz
+wget https://mirrors.edge.kernel.org/pub/linux/kernel/projects/rt/5.4/patch-5.4.19-rt11.patch.xz
+```
+
+### 解壓與patch
+
+```shell
+xz -cd linux-5.4.19.tar.xz | tar xvf -
+cd linux-5.4.19
+xzcat ../patch-5.4.19-rt11.patccd h.xz | patch -p1
+```
+
+### config
+
+複製本機的config檔，並且以之為基礎修改成RT kernel的版本
+
+> 這邊我是先透過mainline將os kernel先換成跟要編譯的kernel版本一樣
+
+```
+cd linux-5.4.19
+cp /boot/config-5.3.0-40-generic .config
+```
+
+#### 配置
+
+```shell
+make oldconfig
+```
+
+主要是提示`Preemption Model`要修改成`Fully Preemptible Kernel`如圖：
+
+![image-20221202095739944](pic/Linux/image-20221202095739944.png)
+
+
+
+```shell
+make menuconfig
+```
+
+```shell
+# Enable CONFIG_PREEMPT_RT
+ -> General Setup
+  -> Preemption Model (Fully Preemptible Kernel (Real-Time))
+   (X) Fully Preemptible Kernel (Real-Time)
+```
+
+![image-20230223154714136](pic/Linux/image-20230223154714136.png)
+
+
+
+```shell
+# Enable CONFIG_HIGH_RES_TIMERS
+ -> General setup
+  -> Timers subsystem
+   [*] High Resolution Timer Support
+```
+
+![image-20230223155117681](pic/Linux/image-20230223155117681.png)
+
+
+
+```shell
+# Enable CONFIG_NO_HZ_FULL
+ -> General setup
+  -> Timers subsystem
+   -> Timer tick handling (Full dynticks system (tickless))
+    (X) Full dynticks system (tickless)
+```
+
+![image-20230223155017758](pic/Linux/image-20230223155017758.png)
+
+
+
+```shell
+# Set CONFIG_HZ_1000 (note: this is no longer in the General Setup menu, go back twice)
+ -> Processor type and features
+  -> Timer frequency (1000 HZ)
+   (X) 1000 HZ
+```
+
+![image-20230223155359860](pic/Linux/image-20230223155359860.png)
+
+
+
+```shell
+# Set CPU_FREQ_DEFAULT_GOV_PERFORMANCE [=y]
+ ->  Power management and ACPI options
+  -> CPU Frequency scaling
+   -> Default CPUFreq governor
+     (X) performance
+```
+
+![image-20230223155812191](pic/Linux/image-20230223155812191.png)
+
+
+
+
+
+要修改`.config`之中的兩個參數
+
+`CONFIG_SYSTEM_TRUSTED_KEYS=""` 
+
+`CONFIG_SYSTEM_REVOCATION_KEYS=""`
+
+
+
+### 編譯
+
+```shell
+#make -j8 deb-pkg 
+make -j$(nproc) bindeb-pkg
+```
+
+我用deb-pkg編譯打包會出錯誤改用bindeb-pkg則正常
+
+> 編譯好久 I7-8700 12核心編譯要2個小時
+
+``` shell
+#/bin/bash
+
+now=$(date +%s)sec
+
+make
+#date '+%Y-%m-%d %H:%M:%S'
+
+printf "%s\r" $(TZ=UTC date --date now-$now +%H:%M:%S.%N)
+
+```
+
+
+### 編譯環境需要的pkg
+
+```shell
+apt install make libncurses-dev
+```
+
+`make`這應該不用解釋
+
+`libncurses-dev` 使用配置config的指令時`make menuconfig`會提示缺少
+
+
+
+
+
+
+
+
+
+
+### 編譯報錯
+
+https://blog.csdn.net/qq_36393978/article/details/118157426
+
+要修改`.config`之中的兩個參數
+
+`CONFIG_SYSTEM_TRUSTED_KEYS`  `CONFIG_SYSTEM_REVOCATION_KEYS`
+
+https://blog.csdn.net/qq_36393978/article/details/124274364
+
+```shell
+sudo apt install dwarves
+```
+
+
+
+## 測試實時性
+
+```shell
+apt install rt-tests
+#cyclictest
+cyclictest -p 90 -S
+```
+
+`-p`:  優先級記得要打
+
+`-S`: 標準測試
+
+
+
+## 執行緒綁CPU
+C/C++ Linux/Unix 讓執行緒跑在指定 CPU 的方法 sched_setaffinity
+https://shengyu7697.github.io/cpp-sched_setaffinity/
+
+```c
+#include <stdio.h>  
+#include <sched.h> // for sched_setaffinity()  
+#include <unistd.h> // for getpid()  
+  
+int main() {  
+    int cpu_id = 3; // set thread to cpu3  
+    cpu_set_t cpuset;  
+    CPU_ZERO(&cpuset);  
+    CPU_SET(cpu_id, &cpuset);  
+  
+    printf("sched_setaffinity cpu%d\n", cpu_id);  
+    sched_setaffinity(getpid(), sizeof(cpuset), &cpuset);  
+  
+    printf("sched_getcpu = %d\n", sched_getcpu());  
+  
+    return 0;  
+}
+```
 
 
 ## 快照的工具
