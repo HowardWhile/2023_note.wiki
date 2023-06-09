@@ -40,7 +40,35 @@ make
 
 
 
-### 3
+#### 3 運行
+
+```shell
+cd ~/Downloads/SOEM/test/linux/slaveinfo/
+sudo ./slaveinfo eth0
+```
+
+> tips
+>
+> 我會在`CMakeLists.txt`新增這行代碼 `set(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)`
+>
+> 讓執行檔輸出到 bin 資料夾
+
+```makefile
+set(SOURCES slaveinfo.c)
+set(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)
+add_executable(slaveinfo ${SOURCES})
+target_link_libraries(slaveinfo soem)
+install(TARGETS slaveinfo DESTINATION bin)
+```
+
+```shell
+cd ~/Downloads/SOEM/bin
+sudo ./slaveinfo eth0
+```
+
+
+
+
 
 
 
@@ -49,6 +77,7 @@ make
 https://gitlab.com/etherlab.org/ethercat.git
 https://gitlab.com/etherlab.org/ethercat/-/jobs/artifacts/stable-1.5/raw/pdf/ethercat_doc.pdf?job=pdf
 https://zhuanlan.zhihu.com/p/376021989
+https://icube-robotics.github.io/ethercat_driver_ros2/quickstart/installation.html
 
 ### 安裝
 

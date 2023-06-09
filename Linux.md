@@ -1,5 +1,92 @@
 # Linux
 
+## 開機好久
+
+https://magiclen.org/ubuntu-start-job-wait-network/
+
+*A start job is running for wait for Network to be configured* 卡你兩分鐘
+
+https://caloskao.org/using-netplan-to-configure-ubuntu-nic/
+
+執行 `sudo netplan try` 套用設定，這時候通常會斷線個幾秒鐘，之後終端機上就會出現一個倒數計時，代表設定正確。這時候再按下 Enter 就會保存設定。
+
+
+
+https://blog.csdn.net/qq_43743124/article/details/103804211
+
+改timeout時間
+
+```shell
+cd /etc/systemd/system/network-online.target.wants/
+sudo nano systemd-networkd-wait-online.service
+```
+
+在[Service]下添加`TimeoutStartSec=2sec`
+
+![在这里插入图片描述](pic/Linux/20200102145255536.png)
+
+
+
+## 可以禁用的服務
+
+test
+
+```bash
+sudo systemctl stop ufw.service 
+sudo systemctl stop snapd.socket snaped.service
+sudo systemctl stop ubattended-upgrades.service
+sudo systemctl stop avahi-daemon.socket avahi-daemon.service
+sudo systemctl stop approt.service
+
+```
+
+
+
+## 最小安裝的ubuntu server
+
+```shell
+sudo apt install bash-completion nano net-tools cmake htop screen
+
+```
+
+
+
+
+
+## LXDE桌面環境設定終端機的快速鍵
+
+https://unix.stackexchange.com/questions/449194/ctrl-alt-t-not-working-in-lubuntu-18-04
+
+https://superuser.com/questions/807047/how-to-add-a-shortcut-key-to-the-terminal-in-lxde
+
+```shell
+code ~/.config/openbox/lxde-rc.xml
+```
+
+找到`<keyboard>...</keyboard>`
+
+新增
+
+```xml
+<keybind key="C-A-t">
+  <action name="Execute"><command>lxterminal</command></action>
+</keybind>
+```
+
+![image-20230301151406937](pic/Linux/image-20230301151406937.png)
+
+保存後reconfigure生效
+
+```shell
+sudo openbox --reconfigure
+```
+
+
+
+
+
+
+
 ## 如何讓系統記得開機選擇的kernel
 
 https://askubuntu.com/questions/148662/how-to-get-grub2-to-remember-last-choice
@@ -53,7 +140,7 @@ wget https://mirrors.edge.kernel.org/pub/linux/kernel/projects/rt/5.4/patch-5.4.
 ```shell
 xz -cd linux-5.4.19.tar.xz | tar xvf -
 cd linux-5.4.19
-xzcat ../patch-5.4.19-rt11.patccd h.xz | patch -p1
+xzcat ../patch-5.4.19-rt11.patch.xz | patch -p1
 ```
 
 ### config
@@ -154,7 +241,6 @@ make menuconfig
 
 ```shell
 #make -j8 deb-pkg 
-make -j$(nproc) bindeb-pkg
 ```
 
 我用deb-pkg編譯打包會出錯誤改用bindeb-pkg則正常
@@ -246,6 +332,17 @@ int main() {
     return 0;  
 }
 ```
+
+
+
+## 讓linux排除CPU
+
+指定Linux使用CPU核心的數量
+Linux如何排除CPU核心
+https://unix.stackexchange.com/questions/326579/how-to-ensure-exclusive-cpu-availability-for-a-running-process
+
+
+
 
 
 ## 快照的工具
