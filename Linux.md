@@ -1,5 +1,146 @@
 # Linux
 
+## 程式之間的通訊
+
+#IPC
+
+```c++
+#include "arc_console.hpp"
+
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <stdint.h>
+
+typedef struct
+{
+    int32_t ActualPosition[6]; 
+    int32_t ActualVelocity[6]; 
+    int16_t ActualTorque[6];   
+} Share_Memeber_t;
+
+static int inline createShareMem(key_t share_key)
+{
+    int shmId = shmget(share_key, sizeof(Share_Memeber_t), IPC_CREAT | 0666);
+    if (shmId == -1)
+    {
+        console("Failed to create shared memory");
+        return -1;
+    }
+    return shmId;
+}
+
+static int inline getShareMem(key_t share_key)
+{
+    int shmId = shmget(share_key, sizeof(Share_Memeber_t), 0666);
+    if (shmId == -1)
+    {
+        console("Failed to get shared memory");
+        return -1;
+    }
+    return shmId;
+}
+
+static int inline attachShareMem(int id, Share_Memeber_t **o_mem)
+{
+    Share_Memeber_t *mem = (Share_Memeber_t *)shmat(id, NULL, 0);
+    if (mem == (Share_Memeber_t *)-1)
+    {
+        console("Failed to attach shared memory");
+        return -1;
+    }
+    *o_mem = mem;
+    return 0;
+}
+
+static int inline detachShareMem(Share_Memeber_t *mem)
+{
+    if (shmdt(mem) == -1)
+    {
+        console("Failed to detach shared memory");
+        return -1;
+    }
+    return 0;
+}
+
+static int inline removeShareMem(int share_mem_id)
+{
+    if (shmctl(share_mem_id, IPC_RMID, NULL) == -1)
+    {
+        console("Failed to remove shared memory");
+        return -1;
+    }
+    return 0;
+}
+```
+
+
+
+client
+
+```c++
+Share_Memeber_t* share_memeber = NULL;
+
+int shared_mem_id = createShareMem(1234);
+if (shared_mem_id != -1)
+{
+    if (attachShareMem(shared_mem_id, &share_memeber) == 0)
+    {
+        console("create share memrory..." LIGHT_GREEN "succeeded" RESET);
+    }
+}
+...
+    
+if (share_memeber != NULL)
+{
+    // deinit share memory
+    detachShareMem(share_memeber);
+    removeShareMem(shared_mem_id);
+}
+```
+
+
+
+
+
+
+## 開關圖形介面
+https://www.cnblogs.com/minerw/p/switch-to-tty-on-ubuntu.html
+
+關閉圖形介面
+```shell
+sudo systemctl set-default multi-user.target 
+sudo reboot
+```
+
+開啟圖形介面
+```shell
+sudo systemctl set-default graphical.target 
+sudo reboot
+```
+
+```shell
+echo "sudo systemctl set-default multi-user.target " > ~/desktop-disable.sh
+echo "sudo reboot" >> ~/desktop-disable.sh
+chmod +x ~/desktop-disable.sh
+
+echo "sudo systemctl set-default graphical.target  " > ~/desktop-enable.sh
+echo "sudo reboot" >> ~/desktop-enable.sh
+chmod +x ~/desktop-enable.sh
+
+```
+
+## Benchmark
+
+`sudo apt install sysbench`
+
+
+
+## 硬體工具
+
+`sudo apt install hardinfo`
+
+
+
 ## 開機好久
 
 https://magiclen.org/ubuntu-start-job-wait-network/
@@ -340,10 +481,17 @@ int main() {
 指定Linux使用CPU核心的數量
 Linux如何排除CPU核心
 https://unix.stackexchange.com/questions/326579/how-to-ensure-exclusive-cpu-availability-for-a-running-process
+```shell
+sudo gedit /etc/default/grub
+```
 
-
-
-
+```shell
+GRUB_CMDLINE_LINUX="isolcpus=7"
+```
+記得要
+```shell
+sudo update-grub
+```
 
 ## 快照的工具
 

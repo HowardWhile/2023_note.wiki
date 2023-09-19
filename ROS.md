@@ -1,5 +1,65 @@
 # ROS
 
+## ros2_control
+
+### controller_manager
+
+`controller_manager`3個重要的`node`
+
+```shell
+ros2 run controller_manager ros2_control_node
+ros2 run controller_manager spawner
+ros2 run controller_manager unspawner
+```
+
+### 範例 
+
+https://control.ros.org/humble/doc/ros2_control_demos/doc/index.html
+
+
+
+### launch了什麼與之間的關係
+
+https://control.ros.org/humble/doc/ros2_control_demos/doc/index.html#installation
+
+參考**Example 1: RRBot**
+
+```shell
+ros2 launch ros2_control_demo_example_1 rrbot.launch.py
+```
+
+
+
+切換控制器`forward_position_controller` -> `joint_trajectory_position_controller`
+
+```shell
+ros2 control load_controller joint_trajectory_position_controller
+ros2 control set_controller_state joint_trajectory_position_controller inactive
+# ros2 control set_controller_state forward_position_controller inactive
+# ros2 control set_controller_state joint_trajectory_position_controller active
+ros2 control switch_controllers --activate joint_trajectory_position_controller --deactivate forward_position_controller
+```
+
+測試控制器`joint_trajectory_position_controller`
+
+```shell
+ros2 launch ros2_control_demo_example_1 test_joint_trajectory_controller.launch.py
+```
+
+
+
+
+
+## RosTeamWS
+
+https://rtw.stoglrobotics.de/master/index.html
+
+可以簡化許多指令
+
+
+
+
+
 ## 錯誤訊息與解法
 
 ```bash

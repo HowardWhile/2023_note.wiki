@@ -14,5 +14,7 @@ Welcome to the 2023_note wiki!
 - **[Windows](Windows)**
 - **[Linux](2023_note.wiki/Linux.md)**
 - **[EtherCAT](EtherCAT)**
+- **[Blender](Blender)**
+- **[QT](QT)**
 
 ---

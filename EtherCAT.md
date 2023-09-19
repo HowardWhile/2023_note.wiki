@@ -1,5 +1,11 @@
 # EtherCAT
 
+## Acontis
+
+
+
+
+
 ## SOEM
 
 [OpenEtherCATsociety](https://github.com/OpenEtherCATsociety)/**[SOEM](https://github.com/OpenEtherCATsociety/SOEM)**
@@ -65,6 +71,69 @@ install(TARGETS slaveinfo DESTINATION bin)
 cd ~/Downloads/SOEM/bin
 sudo ./slaveinfo eth0
 ```
+
+
+
+### ROS2 使用 SOEM
+
+https://github.com/HowardWhile/SOEM/tree/ros2-humble
+
+**複製原版SOEM**
+
+```shell
+git clone https://github.com/OpenEtherCATsociety/SOEM.git
+```
+
+
+
+**加入ROS package需要的package.xml**
+
+description 參考 https://github.com/OpenEtherCATsociety/SOEM 裡的描述
+
+maintainer 參考 SOEM/SOES CONTRIBUTOR LICENSE AGREEMENT裡定義的訊息
+
+license 參考 https://github.com/OpenEtherCATsociety/SOEM/blob/master/LICENSE
+
+```xml
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>soem</name>
+  <version>1.4.0</version>
+  <description>Simple Open Source EtherCAT Master</description>
+  <maintainer email="openethercatsociety@rt-labs.com">rt-labs</maintainer>
+  <license>GPLv2 with linking exception</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
+```
+
+
+
+**修改CMakeLists.txt **
+
+```shell
+project(soem # SOEM -> soem 為了符合ros定義的命名規則
+    DESCRIPTION "Simple Open EtherCAT Master"
+    VERSION 1.4.0
+    LANGUAGES C)
+# ....
+# ....
+# 最後新增
+find_package(ament_cmake REQUIRED)
+ament_export_include_directories(include)
+ament_package()
+```
+
+
+
 
 
 
@@ -312,7 +381,7 @@ ethercat graph | dot -Tpng > bus.png #輸出成圖片
 列出設備的SDO字典
 
 ```shell
-ehtercat sdos
+ethercat sdos
 ```
 
 ![image-20230209101538405](pic/EtherCAT/image-20230209101538405.png)
@@ -389,6 +458,20 @@ sudo dmesg
 ```
 
 ![image-20230209094328133](pic/EtherCAT/image-20230209094328133.png)
+
+### 方便開關ethercat服務的腳本
+
+```shell
+echo '#!/bin/bash' > ~/ec-start.sh
+echo 'sudo /etc/init.d/ethercat start' >> ~/ec-start.sh
+chmod +x ~/ec-start.sh
+
+echo '#!/bin/bash' > ~/ec-stop.sh
+echo 'sudo /etc/init.d/ethercat stop' >> ~/ec-stop.sh
+chmod +x ~/ec-stop.sh
+```
+
+
 
 
 # [Home](Home)
