@@ -1,5 +1,76 @@
 # ROS
 
+## 關於URDF的座標系統
+
+
+
+![image-20231030111627423](pic/ROS/image-20231030111627423.png)
+
+![image-20231030111635486](pic/ROS/image-20231030111635486.png)
+
+
+
+**r6bot**
+
+這是ros2 controller demo的[6軸機器人](https://control.ros.org/master/doc/ros2_control_demos/example_7/doc/userdoc.html)
+
+```shell
+ ros2 launch ros2_control_demo_example_7 view_r6bot.launch.py
+```
+
+joint並沒有參考特定的DH參數排列
+
+![image-20231030162140304](pic/ROS/image-20231030162140304.png)
+
+
+
+**UR**
+
+這是大家都愛用的**[Universal_Robots_ROS2_Description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description)**
+
+```shell
+sudo apt install ros-humble-ur-description
+```
+
+```shell
+ros2 launch ur_description view_ur.launch.py ur_type:=ur5
+```
+
+joint參考M-DH排列
+
+![image-20231030163534896](pic/ROS/image-20231030163534896.png)
+
+
+
+**FANAC**
+
+[fanuc_description](https://github.com/ros-planning/moveit_resources/tree/ros2/fanuc_description)感覺有點粗糙我要再找找比較有公信力的urdf來源
+
+![image-20231030170156854](pic/ROS/image-20231030170156854.png)
+
+**KUKA**
+
+
+
+
+
+## 尋找其他機器人的描述檔
+
+可以前往ros2的入口網站 [ROS Index](https://index.ros.org/) 使用關鍵字`description`搜尋。舉例來說想要找`FANUC`機器人的描述檔可以透過關鍵字。
+
+```shell
++description +FANUC
+```
+
+> ros社群約定使用description作為機器人的描述檔package的名稱
+
+## 怎麼將solidwork的零件用rviz顯示?
+
+https://github.com/HowardWhile/urdf_demo
+
+
+
+
 ## URDF
 
 ### mass properties
@@ -26,7 +97,7 @@ ROS系統採用KMS製所以記得到這邊設定
 
 > http://wiki.ros.org/urdf/XML/link
 >
-> <inertia> This link's moments of inertia... 
+> `inertia` This link's moments of inertia... 
 >
 > https://zh.wikipedia.org/zh-tw/%E8%BD%89%E5%8B%95%E6%85%A3%E9%87%8F
 >
@@ -175,8 +246,6 @@ Do you want to setup a 'normal' or 'chainable' controller? [1]
 (2) chainable
 #? 1
 ```
-
-##### 
 
 ##### 使用setup-robot-bringup初始化bringup
 
